@@ -1,0 +1,24 @@
+<CONTENT VERSION="1.0" LANG="fr" CHARSET="utf-8"/>
+
+<USE TEMPLATEFILE="default_options" />
+<USE MACROFILE="macros_custom.html" />
+<MACRO NAME="CUSTOM_INIT" />
+
+<?php
+$nodeBinary = escapeshellarg($context["node_path"]);
+$scriptPath = escapeshellarg(getcwd() . '/tpl/scripts/build-index.js');
+$arg = $context["siteurl"];
+if (!empty($_GET['auth'])) {
+	$arg = preg_replace('/^(https?:\/\/)/i', '$1' . $_GET['auth'] . '@', $arg);
+}
+$arg = escapeshellarg($arg);
+
+$output = [];
+$returnCode = 0;
+exec(
+    'cd /var/www/dev/lodel/nova/tpl && ' . $nodeBinary . ' ' . $scriptPath . ' ' . $arg . ' 2>&1',
+    $output,
+    $returnCode
+);
+echo implode("<br>", $output);
+?>

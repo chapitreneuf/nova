@@ -5,8 +5,10 @@
 <MACRO NAME="CUSTOM_INIT" />
 
 <?php
+// ?page=indexer&auth=user:pass
+$cwd = getcwd();
 $nodeBinary = escapeshellarg($context["node_path"]);
-$scriptPath = escapeshellarg(getcwd() . '/tpl/scripts/build-index.js');
+$scriptPath = escapeshellarg($cwd . '/tpl/scripts/build-index.js');
 $arg = $context["siteurl"];
 if (!empty($_GET['auth'])) {
 	$arg = preg_replace('/^(https?:\/\/)/i', '$1' . $_GET['auth'] . '@', $arg);
@@ -16,7 +18,7 @@ $arg = escapeshellarg($arg);
 $output = [];
 $returnCode = 0;
 exec(
-    'cd /var/www/dev/lodel/nova/tpl && ' . $nodeBinary . ' ' . $scriptPath . ' ' . $arg . ' 2>&1',
+    'cd ' . $cwd . '/tpl && ' . $nodeBinary . ' ' . $scriptPath . ' ' . $arg . ' 2>&1',
     $output,
     $returnCode
 );

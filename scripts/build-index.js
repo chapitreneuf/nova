@@ -113,48 +113,57 @@ async function checkImport(preset, dest) {
 }
 
 async function main() {
-  const args = process.argv.slice(2);
-  if (args.length === 0) {
-    throw new Error("Argument url manquant.");
-  }
-
-  // Options CLI
-  // URL de la source en premier argument
-  const siteURL = args[0].endsWith("\/") ? args[0] : args[0] + "\/";
-  // --check: test d'import à la fin pour vérifier l'intégrité de l'index généré
-  const check = args.find(value => value === "--check") ? true : false;
+  // Chrono
+  const timeLabel = "Temps écoulé ";
+  console.time(timeLabel);
 
   // Chemins
   const __filename = fileURLToPath(import.meta.url);
   const __dirname = path.dirname(__filename);
-  const dest = path.join(__dirname, "../public/index/");
   const configPath = "../public/js/searchconfig.js";
   const customConfigPath = "../public/js/searchconfig.custom.js";
 
-    // Lecture de la configuration : user d'abord, defaut sinon.
+  // Options CLI
+  const { values, positionals } = util.parseArgs({
+    // URL de la source en 1er argument
+    allowPositionals: true,
+    options: {
+      // --dest: chemin du dossier de destination
+      dest: { type: "string", default: path.join(__dirname, "../public/index/") },
+      // --check: test d'import à la fin pour vérifier l'intégrité de l'index généré
+      check: { type: "boolean", default: false }
+    }
+  });
+  const siteURL = positionals[0].endsWith("\/") ? positionals[0] : positionals[0] + "\/";
+  const { dest, check } = values;
+
+  console.info(`Source : ${siteURL}`);
+  console.info(`Destination : ${dest}`);
+
+  // Lecture de la configuration : user d'abord, defaut sinon.
   let config;
 
   try {
     config = await import(customConfigPath);
-    console.info(`Loaded custom config ${ customConfigPath }.`);
+    console.info(`Chargement de la configuration personnalisée : ${ customConfigPath }`);
   } catch (err) {
     // console.error(err);
-    console.info(`Failed to load ${ customConfigPath }.`);
+    // console.info(`Failed to load ${ customConfigPath }.`);
     config = await import(configPath);
-    console.info(`Loaded default config ${ configPath }.`);
+    console.info(`Chargement de la configuration par défaut : ${ configPath }`);
   }
   const { use, presets } = config.default;
 
   if (!presets || !use) {
-    throw new Error("Could not load search config.");
+    throw new Error("Erreur lors du chargement de la configuration");
   }
   if (!presets[use]) {
-    throw new Error(`Could not find search preset '${use}'.`);
+    throw new Error(`Erreur : le preset '${use}' n'existe pas`);
   }
   const preset = presets[use];
 
   if (!preset.source || !preset.source.url) {
-    throw new Error("preset.source.url is not defined");
+    throw new Error("Erreur : preset.source.url n'est pas défini");
   }
 
   // Vider les anciens index
@@ -163,7 +172,7 @@ async function main() {
   // Main logic
   const { url, split } = preset.source;
   const src = new URL(url, siteURL).href;
-  console.info(`Building index from ${src}`);
+  console.info(`Construction de l'index à partir de la source : ${src}`);
   const data = await fetchData(src, split);
   const emptyIndexes = createIndexes(preset);
   const indexes = populateIndexes(emptyIndexes, data);
@@ -172,8 +181,10 @@ async function main() {
   // FIXME: le paramètre --check ne fonctionne pas quand on lance avec : npm run build-index
   if (check) {
     await checkImport(preset, dest);
-    console.info(`Documents in index: ${data.length}`);
   }
+
+  console.info(`Documents indexés : ${data.length}`);
+  console.timeEnd(timeLabel);
 }
 
 main();

@@ -120,8 +120,7 @@ async function main() {
   // Chemins
   const __filename = fileURLToPath(import.meta.url);
   const __dirname = path.dirname(__filename);
-  const configPath = "../public/js/searchconfig.js";
-  const customConfigPath = "../public/js/searchconfig.custom.js";
+  const searchDirPath = path.join(__dirname, "../public/js/search/");
 
   // Options CLI
   const { values, positionals } = util.parseArgs({
@@ -140,27 +139,18 @@ async function main() {
   console.info(`Source : ${siteURL}`);
   console.info(`Destination : ${dest}`);
 
-  // Lecture de la configuration : user d'abord, defaut sinon.
-  let config;
+  // Lecture de la configuration et des presets
+  // Le preset fallback n'est pas géré car il correspond à une recherche dans le client
+  const configPath = path.join(searchDirPath, "config.json");
+  const configStr = await fs.readFile(configPath);
+  const { use } = JSON.parse(configStr);
 
-  try {
-    config = await import(customConfigPath);
-    console.info(`Chargement de la configuration personnalisée : ${ customConfigPath }`);
-  } catch (err) {
-    // console.error(err);
-    // console.info(`Failed to load ${ customConfigPath }.`);
-    config = await import(configPath);
-    console.info(`Chargement de la configuration par défaut : ${ configPath }`);
-  }
-  const { use, presets } = config.default;
+  console.info(`Preset : ${use}`);
 
-  if (!presets || !use) {
-    throw new Error("Erreur lors du chargement de la configuration");
-  }
-  if (!presets[use]) {
-    throw new Error(`Erreur : le preset '${use}' n'existe pas`);
-  }
-  const preset = presets[use];
+  const presetPath = path.join(searchDirPath, `presets/${use}.js`);
+
+  const presetModule = await import("file://" + presetPath);
+  const preset = presetModule.default;
 
   if (!preset.source || !preset.source.url) {
     throw new Error("Erreur : preset.source.url n'est pas défini");

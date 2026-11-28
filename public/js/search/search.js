@@ -1,6 +1,5 @@
 const { FlexSearch, jssearchURLToken } = window;
-const configPath = "./searchconfig.js";
-const customConfigPath = "./searchconfig.custom.js";
+const configPath = "./tpl/public/js/search/config.json";
 const hiddenClassname = "d-none";
 
 const lodelUser = $("body").data("user");
@@ -206,22 +205,21 @@ async function run(preset) {
 
 // Main
 $(async function() {
-  // Lecture de la configuration : user d'abord, defaut sinon.
-  let config;
+  // Lecture de la configuration et des presets
+  const response = await fetchAndCache(configPath);
+  const { use, fallback } = await response.json();
+  const presets = {};
   try {
-    config = await import(customConfigPath);
-    console.info(`Loaded custom config ${ customConfigPath }.`);
+    const mainPresetModule = await import(`./presets/${use}.js`);
+    presets[use] = mainPresetModule.default;
+    if (fallback) {
+      const fallbackPresetModule = await import(`./presets/${fallback}.js`);
+      presets[fallback] = fallbackPresetModule.default;
+    }
   } catch (err) {
-    // console.error(err);
-    console.info(`Failed to load ${ customConfigPath }.`);
-    config = await import(configPath);
-    console.info(`Loaded default config ${ configPath }.`);
+    console.info(`Erreur de chargement des presets`, err);
   }
-  const { use, fallback, presets } = config.default;
 
-  if (!presets || !use) {
-    throw new Error("Could not load search config.");
-  }
   if (!presets[use]) {
     throw new Error(`Could not find search preset '${use}'.`);
   }

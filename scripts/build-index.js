@@ -122,29 +122,39 @@ async function main() {
   const __dirname = path.dirname(__filename);
   const searchDirPath = path.join(__dirname, "../public/js/search/");
 
+  // Lecture de la configuration et des presets
+  // Le preset fallback n'est pas géré car il correspond à une recherche dans le client
+  const configPath = path.join(__dirname, "../searchconfig.json");
+  const configStr = await fs.readFile(configPath);
+  const { use, index_path : indexPath } = JSON.parse(configStr);
+
   // Options CLI
   const { values, positionals } = util.parseArgs({
     // URL de la source en 1er argument
     allowPositionals: true,
     options: {
       // --dest: chemin du dossier de destination
-      dest: { type: "string", default: path.join(__dirname, "../public/index/") },
+      dest: { type: "string" },
       // --check: test d'import à la fin pour vérifier l'intégrité de l'index généré
       check: { type: "boolean", default: false }
     }
   });
+
   const siteURL = positionals[0].endsWith("\/") ? positionals[0] : positionals[0] + "\/";
-  const { dest, check } = values;
+  const sitePath = path.join(__dirname, "../..");
+  const lodelPath = path.join(sitePath, "..");
+  const siteName = path.basename(sitePath);
+  const rawDest = values.dest || indexPath;
+  const dest = rawDest
+    .replace("$SITEURL", siteURL)
+    .replace("$SITEPATH", sitePath)
+    .replace("$LODELPATH", lodelPath)
+    .replace("$SITENAME", siteName);
+
+  const { check } = values;
 
   console.info(`Source : ${siteURL}`);
   console.info(`Destination : ${dest}`);
-
-  // Lecture de la configuration et des presets
-  // Le preset fallback n'est pas géré car il correspond à une recherche dans le client
-  const configPath = path.join(__dirname, "../searchconfig.json");
-  const configStr = await fs.readFile(configPath);
-  const { use } = JSON.parse(configStr);
-
   console.info(`Preset : ${use}`);
 
   const presetPath = path.join(searchDirPath, `presets/${use}.js`);

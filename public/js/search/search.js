@@ -180,7 +180,8 @@ async function run(preset) {
   } else {
     // Server generated index
     // Get indexlist
-    const listUrl = preset.fetch + "indexlist.json";
+    const indexDirURL = window.searchconfig.index_url.endsWith("\/") ? window.searchconfig.index_url : window.searchconfig.index_url + "\/";
+    const listUrl = indexDirURL + "indexlist.json";
     const response = await fetchAndCache(listUrl);
     const indexList = await response.json();
 
@@ -189,7 +190,7 @@ async function run(preset) {
     await Promise.allSettled(
       layers.map(async layer => {
         try {
-          const index = await loadIndex(preset.fetch, layer, indexList);
+          const index = await loadIndex(indexDirURL, layer, indexList);
           indexes.set(layer.name, index);
           console.info("Loaded index: ", layer.name);
           await search();

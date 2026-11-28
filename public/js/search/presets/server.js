@@ -1,7 +1,7 @@
 // const FlexSearch = globalThis.FlexSearch;
 
 export default {
-  fetch: "./tpl/public/index/",
+  fetch: true,
   source: {
     url: "?page=get_searchdata&fulltext=1",
     split: 100

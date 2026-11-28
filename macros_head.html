@@ -399,7 +399,7 @@
 			window.searchconfig = {
 				use: "[#SEARCHCONFIG.USE]",
 				fallback: "[#SEARCHCONFIG.FALLBACK]",
-				index_url: "[#SEARCHCONFIG.INDEX_URL]"
+				index_url: "[#SEARCHCONFIG.INDEX_URL|replace('$SITEURL', [#SITEURL])|replace('$SITENAME', [#SITE])]"
 			};
 		</script>
 

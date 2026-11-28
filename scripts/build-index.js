@@ -17,13 +17,6 @@ FlexSearch.Language = {
 };
 global.FlexSearch = FlexSearch;
 
-async function emptyDir(dirPath) {
-  for (const file of await fs.readdir(dirPath)) {
-    if (file === ".keep") continue;
-    await fs.unlink(path.join(dirPath, file));
-  }
-}
-
 async function fetchData(src, limit = 100) {
   // Support de la syntaxe https://user:password@url.com
   const [, protocol,, username, password, rest ] = src.match(/^(https?):\/\/((.+):(.+)@)?(.*)/);
@@ -89,12 +82,29 @@ async function writeIndexes(indexes, dest) {
     list[index.name] = [];
     await index.document.export(async function(key, data){
       const fileName = index.name + "-" + key;
-      await fs.writeFile(dest + fileName, data, "utf8");
+      await fs.writeFile(path.join(dest, fileName), data, "utf8");
       list[index.name].push(fileName);
     });
   }
   const listData = JSON.stringify(list);
-  await fs.writeFile(dest + "indexlist.json", listData, "utf8");
+  await fs.writeFile(path.join(dest, "indexlist.json"), listData, "utf8");
+}
+
+async function emptyDir(dirPath) {
+  for (const file of await fs.readdir(dirPath)) {
+    if (file === ".keep" || file === "tmp") continue;
+    await fs.unlink(path.join(dirPath, file));
+  }
+}
+
+async function moveFiles(src, dest) {
+  const files = await fs.readdir(src);
+  for (const file of files) {
+    await fs.rename(
+      path.join(src, file),
+      path.join(dest, file)
+    );
+  }
 }
 
 async function checkImport(preset, dest) {
@@ -157,34 +167,51 @@ async function main() {
   console.info(`Destination : ${dest}`);
   console.info(`Preset : ${use}`);
 
-  const presetPath = path.join(searchDirPath, `presets/${use}.js`);
-
-  const presetModule = await import("file://" + presetPath);
-  const preset = presetModule.default;
-
-  if (!preset.source || !preset.source.url) {
-    throw new Error("Erreur : preset.source.url n'est pas défini");
+  // Création de dest/tmp/. Ce dossier fait office de lockfile.
+  const tmp = path.join(dest, "tmp");
+  try {
+    await fs.mkdir(tmp);
+  } catch (err) {
+    if (err.code === "EEXIST") {
+      throw new Error("Un autre processus d'indexation est déjà en cours.");
+    }
+    throw err;
   }
 
-  // Vider les anciens index
-  emptyDir(dest);
+  try {
+    // Lecture du preset
+    const presetPath = path.join(searchDirPath, `presets/${use}.js`);
+    const presetModule = await import("file://" + presetPath);
+    const preset = presetModule.default;
 
-  // Main logic
-  const { url, split } = preset.source;
-  const src = new URL(url, siteURL).href;
-  console.info(`Construction de l'index à partir de la source : ${src}`);
-  const data = await fetchData(src, split);
-  const emptyIndexes = createIndexes(preset);
-  const indexes = populateIndexes(emptyIndexes, data);
-  await writeIndexes(indexes, dest);
+    if (!preset.source || !preset.source.url) {
+      throw new Error("Erreur : preset.source.url n'est pas défini");
+    }
+
+    // Contruction de l'index
+    const { url, split } = preset.source;
+    const src = new URL(url, siteURL).href;
+    console.info(`Construction de l'index à partir de la source : ${src}`);
+    const data = await fetchData(src, split);
+    const emptyIndexes = createIndexes(preset);
+    const indexes = populateIndexes(emptyIndexes, data);
+    await writeIndexes(indexes, tmp);
+
+    // Déplacement de dest/tmp vers dest/
+    await emptyDir(dest);
+    await moveFiles(tmp, dest);
+
+    console.info(`Documents indexés : ${data.length}`);
+    console.timeEnd(timeLabel);
+  } finally {
+    // Libération du lock, même en cas d'erreur
+    await fs.rm(tmp, { recursive: true, force: true });
+  }
 
   // FIXME: le paramètre --check ne fonctionne pas quand on lance avec : npm run build-index
   if (check) {
     await checkImport(preset, dest);
   }
-
-  console.info(`Documents indexés : ${data.length}`);
-  console.timeEnd(timeLabel);
 }
 
 main();

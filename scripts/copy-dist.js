@@ -1,18 +1,26 @@
 #!/usr/bin/env node
-// Copy macros_custom.dist.html to macros_custom.html is it doesn't already exists
+// Copy .dist files if they dont already exist
 
 import fs from "node:fs/promises";
 import { constants } from "fs";
 
+const files = [
+  "macros_custom.dist.html",
+  "public/js/search/config.dist.json"
+];
+
 (async function() {
-  try {
-    await fs.copyFile("macros_custom.dist.html", "macros_custom.html", constants.COPYFILE_EXCL);
-    console.log("macros_custom.html was successfully created");
-  } catch (error) {
-    if (error.code === "EEXIST") {
-      console.log("macros_custom.html was not overwritten");
-      return;
+  for (const src of files) {
+    const dest = src.replace(".dist.", ".");
+    try {
+      await fs.copyFile(src, dest, constants.COPYFILE_EXCL);
+      console.log(`${dest} was successfully created`);
+    } catch (error) {
+      if (error.code === "EEXIST") {
+        console.log(`${dest} was not overwritten`);
+        continue;
+      }
+      throw error;
     }
-    console.error(error);
   }
 })();

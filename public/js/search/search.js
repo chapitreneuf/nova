@@ -1,5 +1,4 @@
 const { FlexSearch, jssearchURLToken } = window;
-const configPath = "./tpl/public/js/search/config.json";
 const hiddenClassname = "d-none";
 
 const lodelUser = $("body").data("user");
@@ -205,9 +204,8 @@ async function run(preset) {
 
 // Main
 $(async function() {
-  // Lecture de la configuration et des presets
-  const response = await fetchAndCache(configPath);
-  const { use, fallback } = await response.json();
+  // Lecture des presets
+  const { use, fallback } = window.searchconfig;
   const presets = {};
   try {
     const mainPresetModule = await import(`./presets/${use}.js`);

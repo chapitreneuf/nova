@@ -16,7 +16,7 @@ less/custom.less
 less/fonts.less
 less/pdf.less
 macros_custom.html
-public/js/search/config.json
+searchconfig.json
 
 # VSCode
 .vscode/

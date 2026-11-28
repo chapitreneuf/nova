@@ -141,7 +141,7 @@ async function main() {
 
   // Lecture de la configuration et des presets
   // Le preset fallback n'est pas géré car il correspond à une recherche dans le client
-  const configPath = path.join(searchDirPath, "config.json");
+  const configPath = path.join(__dirname, "../searchconfig.json");
   const configStr = await fs.readFile(configPath);
   const { use } = JSON.parse(configStr);
 

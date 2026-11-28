@@ -390,9 +390,19 @@
 		};
 	</script>
 
-
 	<!--[ Flexsearch ]-->
 	<IF COND="[#PAGE] EQ 'search' AND [#SEARCH_ENGINE] NE 'lodel'">
+		<!--[ Injection des propriétés utiles de searchconfig ]-->
+		<LET VAR="searchconfig_path">./tpl/searchconfig.json</LET>
+		<LET ARRAY="searchconfig">[#SEARCHCONFIG_PATH|file_get_contents|json_decode(true)]</LET>
+		<script>
+			window.searchconfig = {
+				use: "[#SEARCHCONFIG.USE]",
+				fallback: "[#SEARCHCONFIG.FALLBACK]",
+				index_url: "[#SEARCHCONFIG.INDEX_URL]"
+			};
+		</script>
+
 		<!--[ Génération d'un token pour éviter les problèmes liés au cache ]-->
 		<LOOP NAME="head_jssearch_url_token" TABLE="entities" WHERE="class='textes' OR (class='publications' AND type = 'numero')" SELECT="entities.upd" LIMIT="0,1" ORDER="upd DESC">
 			<script>window.jssearchURLToken = "[#UPD|reg_replace('/[^0-9]*/', '')]";</script>

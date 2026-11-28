@@ -1,0 +1,7 @@
+{
+  "use": "server",
+  "fallback": "client",
+  "node_path": "/usr/bin/node",
+  "index_path": "$LODELPATH/../searchindex/$SITENAME/",
+  "index_url": "$SITEURL/searchindex/"
+}

@@ -6,7 +6,7 @@ import { constants } from "fs";
 
 const files = [
   "macros_custom.dist.html",
-  "public/js/search/config.dist.json"
+  "searchconfig.dist.json"
 ];
 
 (async function() {

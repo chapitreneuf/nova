@@ -180,7 +180,7 @@ async function run(preset) {
   } else {
     // Server generated index
     // Get indexlist
-    const indexDirURL = window.searchconfig.index_url.endsWith("\/") ? window.searchconfig.index_url : window.searchconfig.index_url + "\/";
+    const indexDirURL = (url => url.endsWith("\/") ? url : url + "\/")(window.searchconfig.index.url);
     const listUrl = indexDirURL + "indexlist.json";
     const response = await fetchAndCache(listUrl);
     const indexList = await response.json();
@@ -206,7 +206,7 @@ async function run(preset) {
 // Main
 $(async function() {
   // Lecture des presets
-  const { use, fallback } = window.searchconfig;
+  const { use, fallback } = window.searchconfig.presets;
   const presets = {};
   try {
     const mainPresetModule = await import(`./presets/${use}.js`);

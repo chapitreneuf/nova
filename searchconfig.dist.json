@@ -1,7 +1,13 @@
 {
-  "use": "server",
-  "fallback": "client",
-  "node_path": "/usr/bin/node",
-  "index_path": "$LODELPATH/../searchindex/$SITENAME/",
-  "index_url": "$SITEURL/searchindex/"
+  "presets": {
+    "use": "server",
+    "fallback": "client"
+  },
+  "index": {
+    "path": "$LODELPATH/../searchindex/$SITENAME/",
+    "url": "$SITEURL/searchindex/"
+  },
+  "build": {
+    "nodepath": "/usr/bin/node"
+  }
 }

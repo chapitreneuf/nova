@@ -397,9 +397,13 @@
 		<LET ARRAY="searchconfig">[#SEARCHCONFIG_PATH|file_get_contents|json_decode(true)]</LET>
 		<script>
 			window.searchconfig = {
-				use: "[#SEARCHCONFIG.USE]",
-				fallback: "[#SEARCHCONFIG.FALLBACK]",
-				index_url: "[#SEARCHCONFIG.INDEX_URL|replace('$SITEURL', [#SITEURL])|replace('$SITENAME', [#SITE])]"
+				presets: {
+					use: "[#SEARCHCONFIG.PRESETS.USE]",
+					fallback: "[#SEARCHCONFIG.PRESETS.FALLBACK]"
+				},
+				index: {
+					url: "[#SEARCHCONFIG.INDEX.URL|replace('$SITEURL', [#SITEURL])|replace('$SITENAME', [#SITE])]"
+				}
 			};
 		</script>
 

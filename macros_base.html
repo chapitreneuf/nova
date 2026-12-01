@@ -104,8 +104,10 @@
 		<LET VAR="prefixedoi" GLOBAL="1">[#OPTIONS.NOVA.PREFIXEDOI]</LET>
 	</IF>
 
-	<!--[ Calcul automatique des index Flexsearch ]-->
-
+	<!--[ Timestamp de la dernière modification des documents du site ]-->
+	<LOOP NAME="base_init_lastupd" TABLE="entities" WHERE="class='textes' OR (class='publications' AND type = 'numero')" SELECT="entities.upd" LIMIT="0,1" ORDER="upd DESC">
+		<LET VAR="lastupd" GLOBAL="1">[#UPD|reg_replace('/[^0-9]*/', '')]</LET>
+	</LOOP>
 </DEFMACRO>
 
 /**

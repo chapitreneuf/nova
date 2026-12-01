@@ -408,9 +408,7 @@
 		</script>
 
 		<!--[ Génération d'un token pour éviter les problèmes liés au cache ]-->
-		<LOOP NAME="head_jssearch_url_token" TABLE="entities" WHERE="class='textes' OR (class='publications' AND type = 'numero')" SELECT="entities.upd" LIMIT="0,1" ORDER="upd DESC">
-			<script>window.jssearchURLToken = "[#UPD|reg_replace('/[^0-9]*/', '')]";</script>
-		</LOOP>
+		<script>window.lastupd = "[%LASTUPD]";</script>
 
 		<script src="[%DIR_VENDOR]/flexsearch/flexsearch.bundle.min.js"></script>
 		<script src="[%DIR_VENDOR]/flexsearch/lang/de.min.js"></script>

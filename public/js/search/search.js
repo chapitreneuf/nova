@@ -1,4 +1,4 @@
-const { FlexSearch, jssearchURLToken } = window;
+const { FlexSearch, lastupd } = window;
 const hiddenClassname = "d-none";
 
 const lodelUser = $("body").data("user");
@@ -20,12 +20,12 @@ async function fetchAndCache(url) {
   if (lodelUser && clearCacheParam == "test") {
     options.cache = "no-store";
     token = Date.now();
-  } else if (lodelUser && clearCacheParam && jssearchURLToken) {
+  } else if (lodelUser && clearCacheParam && lastupd) {
     options.cache = "no-cache";
-    token = jssearchURLToken;
-  } else if (jssearchURLToken) {
+    token = lastupd;
+  } else if (lastupd) {
     options.cache = "force-cache";
-    token = jssearchURLToken;
+    token = lastupd;
   }
   if (token) {
     const separator = url.includes("?") ? "&" : "?";

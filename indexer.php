@@ -5,31 +5,33 @@
    * Le log et le code de retour de l'opération sont enregistré dans $context["indexer_output"] et $context["indexer_exitcode"].
    * Il accepte les paramètres suivants (dans $_GET et $context) :
    * @param {boolean} [buildindex] - Force la génération des index sans vérifier les dates d'expiration.
+   * @param {string} [force] - Contourner le lockfile.
    * @param {string} [auth] - Header "Authorization" des requêtes vers le site, sous la forme user@password.
    */
 
-  function build_index($searchConfig, $sitePath, $siteUrl) {
-    $nodeBinary = escapeshellarg($searchConfig["build"]["nodepath"]);
+  function build_index($context, $searchConfig, $sitePath, $siteUrl) {
+    $nodeBinary = escapeshellarg($searchConfig['build']['nodepath']);
     $scriptPath = escapeshellarg($sitePath . '/tpl/scripts/build-index.js');
 
     $arg = $siteUrl;
-    if (isset($context["auth"])) {
-      $arg = preg_replace('/^(https?:\/\/)/i', '$1' . $context["auth"] . '@', $arg);
+    if (isset($context['auth'])) {
+      $arg = preg_replace('/^(https?:\/\/)/i', '$1' . $context['auth'] . '@', $arg);
     }
     $arg = escapeshellarg($arg);
 
     $output = [];
     $exitCode = 0;
+    $command = "cd $sitePath/tpl && $nodeBinary $scriptPath $arg 2>&1";
     exec(
-      'cd ' . $sitePath . '/tpl && ' . $nodeBinary . ' ' . $scriptPath . ' ' . $arg . ' 2>&1',
+      $command,
       $output,
       $exitCode
     );
 
     $result = array(
-      "built" => true,
-      "output" => implode("<br>", $output),
-      "exitcode" => $exitCode
+      'built' => true,
+      'output' => implode("<br>", $output),
+      'exitcode' => $exitCode
     );
     return $result;
   }
@@ -46,8 +48,8 @@
   $indexPath = str_replace($searched, $replacements, $searchConfig['index']['path']);
 
   // Possibilité pour les utilisateurs connectés de forcer la génération
-  if ($context["lodeluser"]["rights"] >= LEVEL_REDACTOR && isset($context["buildindex"])) {
-    return build_index($searchConfig, $sitePath, $siteUrl);
+  if ($context['lodeluser']['rights'] >= LEVEL_REDACTOR && isset($context['buildindex'])) {
+    return build_index($context, $searchConfig, $sitePath, $siteUrl);
   }
 
   // Sinon tester les dates de dernière génération et de dernière modification sur le site
@@ -57,11 +59,11 @@
   $now = time();
 
   if ($lastupd >= $lastindex && $now > $lastindex + $period) {
-    return build_index($searchConfig, $sitePath, $siteUrl);
+    return build_index($context, $searchConfig, $sitePath, $siteUrl);
   }
 
   $result = array(
-    "built" => false
+    'built' => false
   );
   return $result;
 ?>

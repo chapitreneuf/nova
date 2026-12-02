@@ -8,6 +8,7 @@
     "url": "$SITEURL/searchindex/"
   },
   "build": {
-    "nodepath": "/usr/bin/node"
+    "nodepath": "/usr/bin/node",
+    "period": 3600
   }
 }

@@ -391,30 +391,33 @@
 	</script>
 
 	<!--[ Flexsearch ]-->
-	<IF COND="[#PAGE] EQ 'search' AND [#SEARCH_ENGINE] NE 'lodel'">
-		<!--[ Injection des propriétés utiles de searchconfig ]-->
+	<IF COND="[#SEARCH_ENGINE] NE 'lodel'">
 		<LET VAR="searchconfig_path">./tpl/searchconfig.json</LET>
 		<LET ARRAY="searchconfig">[#SEARCHCONFIG_PATH|file_get_contents|json_decode(true)]</LET>
-		<script>
-			window.searchconfig = {
-				presets: {
-					use: "[#SEARCHCONFIG.PRESETS.USE]",
-					fallback: "[#SEARCHCONFIG.PRESETS.FALLBACK]"
-				},
-				index: {
-					url: "[#SEARCHCONFIG.INDEX.URL|replace('$SITEURL', [#SITEURL])|replace('$SITENAME', [#SITE])]"
-				}
-			};
-		</script>
 
-		<!--[ Génération d'un token pour éviter les problèmes liés au cache ]-->
-		<script>window.lastupd = "[%LASTUPD]";</script>
+		<IF COND="[#PAGE] EQ 'search'">
+			<!--[ Injection des propriétés utiles de searchconfig ]-->
+			<script>
+				window.searchconfig = {
+					presets: {
+						use: "[#SEARCHCONFIG.PRESETS.USE]",
+						fallback: "[#SEARCHCONFIG.PRESETS.FALLBACK]"
+					},
+					index: {
+						url: "[#SEARCHCONFIG.INDEX.URL|replace('$SITEURL', [#SITEURL])|replace('$SITENAME', [#SITE])]"
+					}
+				};
+			</script>
 
-		<script src="[%DIR_VENDOR]/flexsearch/flexsearch.bundle.min.js"></script>
-		<script src="[%DIR_VENDOR]/flexsearch/lang/de.min.js"></script>
-		<script src="[%DIR_VENDOR]/flexsearch/lang/en.min.js"></script>
-		<script src="[%DIR_VENDOR]/flexsearch/lang/fr.min.js"></script>
-		<script type="module" src="[%DIR_PUBLIC]/js/search/search.js"></script>
+			<!--[ Génération d'un token pour éviter les problèmes liés au cache ]-->
+			<script>window.lastupd = "[%LASTUPD]";</script>
+
+			<script src="[%DIR_VENDOR]/flexsearch/flexsearch.bundle.min.js"></script>
+			<script src="[%DIR_VENDOR]/flexsearch/lang/de.min.js"></script>
+			<script src="[%DIR_VENDOR]/flexsearch/lang/en.min.js"></script>
+			<script src="[%DIR_VENDOR]/flexsearch/lang/fr.min.js"></script>
+			<script type="module" src="[%DIR_PUBLIC]/js/search/search.js"></script>
+		</IF>
 	</IF>
 
 	<!--[ JS site ]-->

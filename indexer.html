@@ -1,38 +1,24 @@
 <CONTENT VERSION="1.0" LANG="fr" CHARSET="utf-8"/>
 
-<!--[ LEVEL_REDACTOR : 20 ]-->
-<IF COND="![#LODELUSER.RIGHTS] OR [#LODELUSER.RIGHTS] LT 20">
-	<USE TEMPLATEFILE="404" />
+<!--[ Import et initialisation des macros ]-->
+<USE MACROFILE="macros_page.html" />
+<MACRO NAME="PAGE_INIT" />
+
+<USE MACROFILE="macros_custom.html" />
+<MACRO NAME="CUSTOM_INIT" />
+
+<MACRO NAME="PAGE_START" />
+
+<h1>Indexation des contenus</h1>
+
+<?php $context["indexer"] = include 'tpl/indexer.php'; ?>
+<IF COND="[#INDEXER.BUILT]">
+	<pre>
+		[#INDEXER.OUTPUT] <br>
+		Exitcode : [#INDEXER.EXITCODE]
+	</pre>
 <ELSE/>
-	<!--[ Import et initialisation des macros ]-->
-	<USE MACROFILE="macros_page.html" />
-	<MACRO NAME="PAGE_INIT" />
+	<p>L'index est déjà à jour. <a href="?page=indexer&buildindex=oui">Forcer la reconstruction de l'index.</a></p>
+</IF>
 
-	<USE MACROFILE="macros_custom.html" />
-	<MACRO NAME="CUSTOM_INIT" />
-
-	<MACRO NAME="PAGE_START" />
-	<h1>Indexation des contenus</h1>
-
-	<?php
-	// ?page=indexer&auth=user:pass
-	$cwd = getcwd();
-	$nodeBinary = escapeshellarg($context["node_path"]);
-	$scriptPath = escapeshellarg($cwd . '/tpl/scripts/build-index.js');
-	$arg = $context["siteurl"];
-	if (!empty($_GET['auth'])) {
-		$arg = preg_replace('/^(https?:\/\/)/i', '$1' . $_GET['auth'] . '@', $arg);
-	}
-	$arg = escapeshellarg($arg);
-
-	$output = [];
-	$returnCode = 0;
-	exec(
-			'cd ' . $cwd . '/tpl && ' . $nodeBinary . ' ' . $scriptPath . ' ' . $arg . ' 2>&1',
-			$output,
-			$returnCode
-	);
-	echo '<pre>' . implode("<br>", $output) . '</pre>';
-	?>
-	<MACRO NAME="PAGE_END" />
-	</IF>
+<MACRO NAME="PAGE_END" />

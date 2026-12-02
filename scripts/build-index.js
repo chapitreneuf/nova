@@ -145,6 +145,8 @@ async function main() {
     options: {
       // --dest: chemin du dossier de destination
       dest: { type: "string" },
+      // --force: ne pas prendre en compte le lock
+      force: { type: "boolean", default: false },
       // --check: test d'import à la fin pour vérifier l'intégrité de l'index généré
       check: { type: "boolean", default: false }
     }
@@ -161,21 +163,27 @@ async function main() {
     .replace("$LODELPATH", lodelPath)
     .replace("$SITENAME", siteName);
 
-  const { check } = values;
+  const { force, check } = values;
 
   console.info(`Source : ${siteURL}`);
   console.info(`Destination : ${dest}`);
   console.info(`Preset : ${use}`);
+  if (force || check) {
+    const options = ["force", "check"].filter(option => values[option]).join(", ");
+    console.info(`Options : ${options}`);
+  }
 
   // Création de dest/tmp/. Ce dossier fait office de lockfile.
   const tmp = path.join(dest, "tmp");
   try {
     await fs.mkdir(tmp);
   } catch (err) {
-    if (err.code === "EEXIST") {
-      throw new Error("Un autre processus d'indexation est déjà en cours.");
+    if (!force) {
+      if (err.code === "EEXIST") {
+        throw new Error("Un autre processus d'indexation est déjà en cours.");
+      }
+      throw err;
     }
-    throw err;
   }
 
   try {

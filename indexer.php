@@ -19,6 +19,10 @@
     }
     $arg = escapeshellarg($arg);
 
+    if (isset($context['force'])) {
+      $arg = $arg . ' --force';
+    }
+
     $output = [];
     $exitCode = 0;
     $command = "cd $sitePath/tpl && $nodeBinary $scriptPath $arg 2>&1";

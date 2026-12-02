@@ -395,6 +395,9 @@
 		<LET VAR="searchconfig_path">./tpl/searchconfig.json</LET>
 		<LET ARRAY="searchconfig">[#SEARCHCONFIG_PATH|file_get_contents|json_decode(true)]</LET>
 
+		<!--[ Appel du script d'indexation ]-->
+		<MACRO NAME="HEAD_INCLUDE_INDEXER"/>
+
 		<IF COND="[#PAGE] EQ 'search'">
 			<!--[ Injection des propriétés utiles de searchconfig ]-->
 			<script>
@@ -461,4 +464,17 @@
  * Hook pour l'insertion de JS dans le head, à redéclarer dans macros_custom.html.
  */
 <DEFMACRO NAME="HEAD_CUSTOM_JS">
+</DEFMACRO>
+
+/**
+ * Appel silencieux du script d'indexation pour Flexsearch.
+ */
+<DEFMACRO NAME="HEAD_INCLUDE_INDEXER">
+	<IF COND="[#SEARCHCONFIG.BUILD.AUTO]">
+		<?php $context["indexer"] = include 'tpl/indexer.php'; ?>
+		<IF COND="[#INDEXER.EXITCODE] NE 0">
+			<LET VAR="indexer_output">[#INDEXER.OUTPUT|json_encode|replace('<br>', '\n')|reg_replace('/(^"|"$)/', '')]</LET>
+			<script>console.error("Erreur lors de l'indexation\n[#INDEXER_OUTPUT]")</script>
+		</IF>
+	</IF>
 </DEFMACRO>

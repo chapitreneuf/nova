@@ -176,7 +176,7 @@ async function run(preset) {
     indexes.set(name, index);
     pendingSearches = 1;
     await search();
-    showNoResultMessage();
+    showNoResultMessage(true);
   } else {
     // Server generated index
     // Get indexlist

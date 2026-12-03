@@ -52,7 +52,7 @@
   $indexPath = str_replace($searched, $replacements, $searchConfig['index']['path']);
 
   // Possibilité pour les utilisateurs connectés de forcer la génération
-  if ($context['lodeluser']['rights'] >= LEVEL_REDACTOR && isset($context['buildindex'])) {
+  if (isset($context['lodeluser']['rights']) && $context['lodeluser']['rights'] >= LEVEL_REDACTOR && isset($context['buildindex'])) {
     return build_index($context, $searchConfig, $sitePath, $siteUrl);
   }
 

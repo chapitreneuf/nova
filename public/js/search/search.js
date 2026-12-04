@@ -6,12 +6,63 @@ const params = new URLSearchParams(document.location.search);
 const clearCacheParam = params.get("clearcache");
 
 const indexes = new Map();
+const state = {
+  searchIteration: 0,
+  pendingSearches: 0,
+  pages: 0,
+};
 let allDocuments = []; // only used with client generated indexes
-let searchIteration = 0;
-let pendingSearches = 0;
-let searchResults = [];
-let displayCount = 0;
-let pages = 0;
+let results;
+
+class ResultsSet {
+  constructor(fields) {
+    this.fields = fields;
+    // Tous les résultats dans l'ordre où ils ont été trouvés
+    // Chaque résultat est de la forme { id, isVisible: false, order: 0 }
+    // order est l'index du field
+    this.entries = [];
+  }
+
+  add({ field, id }) {
+    const order = this.fields.indexOf(field);
+    let entry = this.get(id);
+    if (entry) {
+      entry.order = Math.min(entry.order, order);
+    } else {
+      entry = Object.assign({ id, order, isVisible: false });
+      this.entries.push(entry);
+    }
+    return this;
+  }
+
+  sort() {
+    this.entries.sort((a, b) => a.order - b.order);
+    return this;
+  }
+
+  get(id) {
+    return this.entries.find(entry => entry.id === id);
+  }
+
+  pick(number, setVisible = false) {
+    this.sort();
+    const results = this.entries.filter(e => !e.isVisible).slice(0, number);
+    if (setVisible) {
+      for (const entry of results) {
+        entry.isVisible = true;
+      }
+    }
+    return results;
+  }
+
+  clear() {
+    this.entries = [];
+  }
+
+  get length() {
+    return this.entries.length;
+  }
+}
 
 // Fetch and store in cache until site content changes
 async function fetchAndCache(url) {
@@ -62,26 +113,26 @@ async function loadIndex(indexDirURL, layer, indexList) {
 // Search in loaded indexes
 async function search() {
   const query = $("#main-content input[name='query']").val();
-  const iteration = ++searchIteration;
-  searchResults = [];
+  const iteration = ++state.searchIteration;
+  results.clear();
 
   if (!query.trim()) {
-    pendingSearches = 0;
+    state.pendingSearches = 0;
     renderResults();
     return;
   }
 
   for (const [name, index] of indexes) {
     const resultsByField = await index.searchAsync(query);
-    if (iteration !== searchIteration) return;
-    for (const { result } of resultsByField) {
+    if (iteration !== state.searchIteration) return;
+    for (const { field, result } of resultsByField) {
       for (const id of result) {
-        if (!searchResults.includes(id)) searchResults.push(id);
+        results.add({ field, id });
       }
     }
   }
-  pendingSearches--;
-  if (iteration === searchIteration) await renderResults();
+  state.pendingSearches--;
+  if (iteration === state.searchIteration) await renderResults();
 }
 
 // Get toc HTML for ids
@@ -94,27 +145,24 @@ async function getToc(ids) {
 }
 
 // Render results
-async function renderResults(indexId, indexLength) {
-  if (pages === 0) {
-    pages = 1;
+async function renderResults() {
+  // Do we need to show more results?
+  if (state.pages === 0) {
+    state.pages = 1;
   }
-  const start = displayCount;
   const paginate = $("#search-results").data("paginate");
-  const end = pages * paginate;
-  if (start >= end) return;
-  const ids = searchResults.slice(start, end);
+  const ids = results.pick(paginate, true).map(e => e.id);
   if (ids.length === 0) return;
 
   toggleSpinner(true);
-  displayCount += ids.length;
   const html = await getToc(ids);
   $("#search-results-list").append(html);
-  const hasEmptySpace = $(".toc__li").length >= searchResults.length;
+  const hasEmptySpace = $(".toc__li").length >= results.length;
   $("#search-more-link").toggleClass(hiddenClassname, hasEmptySpace);
   if (!hasEmptySpace) {
     toggleSpinner(false);
   } else {
-    const stillSearching = pendingSearches > 0;
+    const stillSearching = state.pendingSearches > 0;
     toggleSpinner(stillSearching);
   }
 }
@@ -128,9 +176,8 @@ function clearResults() {
   toggleSpinner(false);
   $("#search-more-link").addClass(hiddenClassname);
   $("#search-no-result").addClass(hiddenClassname);
-  searchResults = [];
-  displayCount = 0;
-  pages = 0;
+  results.clear();
+  state.pages = 0;
 }
 
 function showNoResultMessage(check = false) {
@@ -161,6 +208,9 @@ async function run(preset) {
 
   const { layers } = preset;
 
+  const fieldsPriority = Array.prototype.concat.apply([], layers.map(layer => layer.flexsearchConfig.document.index));
+  results = new ResultsSet(fieldsPriority);
+
   if (!preset.fetch) {
     // Browser generated index
     // Create index
@@ -174,7 +224,7 @@ async function run(preset) {
       index.add(item)
     });
     indexes.set(name, index);
-    pendingSearches = 1;
+    state.pendingSearches = 1;
     await search();
     showNoResultMessage(true);
   } else {
@@ -186,7 +236,7 @@ async function run(preset) {
     const indexList = await response.json();
 
     // Load indexes and rerun search every time a loading is completed
-    pendingSearches = layers.length;
+    state.pendingSearches = layers.length;
     await Promise.allSettled(
       layers.map(async layer => {
         try {
@@ -246,7 +296,7 @@ $(async function() {
     event.preventDefault();
     clearResults();
     updatePage($(this));
-    pendingSearches = 1;
+    state.pendingSearches = 1;
     toggleSpinner(true);
     await search();
     showNoResultMessage(true);
@@ -254,7 +304,7 @@ $(async function() {
 
   // Init more button
   $("#search-more-link").on("click", function() {
-    pages++;
+    state.pages++;
     renderResults();
   });
 });

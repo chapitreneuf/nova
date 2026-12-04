@@ -172,7 +172,7 @@
 	<USE MACROFILE="macros_publication.html" />
 	<LET VAR="ids">[#IDS|reg_replace("/[^0-9\,]/", "")]</LET>
 	<IF COND="[#IDS]">
-		<LOOP NAME="get_toc" TABLE="entities, types" SELECT="entities.id, class, type" WHERE="entities.id IN ([#IDS]) AND class IN ('textes','publications') AND entities.idtype = types.id">
+		<LOOP NAME="get_toc" TABLE="entities, types" SELECT="entities.id, class, type" WHERE="entities.id IN ([#IDS]) AND class IN ('textes','publications') AND entities.idtype = types.id" ORDER="FIELD(id, [#IDS])">
 			<IF COND="[#CLASS] EQ 'publications'">
 				<LOOP NAME="get_toc_publications" TABLE="publications" WHERE="id = '[#ID]'">
 					<LET VAR="dir"><FUNC NAME="BASE_GET_LANG_DIR" LANG="[#LANGUE]"/></LET>

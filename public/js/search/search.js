@@ -2,14 +2,16 @@ const { FlexSearch, lastupd } = window;
 const hiddenClassname = "d-none";
 
 const lodelUser = $("body").data("user");
+const paginate = $("#search-results").data("paginate");
 const params = new URLSearchParams(document.location.search);
 const clearCacheParam = params.get("clearcache");
 
 const indexes = new Map();
 const state = {
-  searchIteration: 0,
   pendingSearches: 0,
-  pages: 0,
+  searchIteration: 0,
+  pendingRendering: 0,
+  pages: 0
 };
 let allDocuments = []; // only used with client generated indexes
 let results;
@@ -17,10 +19,8 @@ let results;
 class ResultsSet {
   constructor(fields) {
     this.fields = fields;
-    // Tous les résultats dans l'ordre où ils ont été trouvés
-    // Chaque résultat est de la forme { id, isVisible: false, order: 0 }
-    // order est l'index du field
-    this.entries = [];
+    this.entries = []; // { id, order }
+    this.visibleIds = [];
   }
 
   add({ field, id }) {
@@ -46,17 +46,14 @@ class ResultsSet {
 
   pick(number, setVisible = false) {
     this.sort();
-    const results = this.entries.filter(e => !e.isVisible).slice(0, number);
-    if (setVisible) {
-      for (const entry of results) {
-        entry.isVisible = true;
-      }
-    }
+    const results = this.entries.filter(e => !this.visibleIds.includes(e.id)).slice(0, number);
+    this.visibleIds.push(...results.map(entry => entry.id));
     return results;
   }
 
   clear() {
     this.entries = [];
+    this.visibleIds = [];
   }
 
   get length() {
@@ -114,7 +111,6 @@ async function loadIndex(indexDirURL, layer, indexList) {
 async function search() {
   const query = $("#main-content input[name='query']").val();
   const iteration = ++state.searchIteration;
-  results.clear();
 
   if (!query.trim()) {
     state.pendingSearches = 0;
@@ -145,25 +141,34 @@ async function getToc(ids) {
 }
 
 // Render results
-async function renderResults() {
+async function renderResults(queuing = false) {
+  if (!queuing && state.pendingRendering++ > 0) return;
   // Do we need to show more results?
   if (state.pages === 0) {
     state.pages = 1;
   }
-  const paginate = $("#search-results").data("paginate");
-  const ids = results.pick(paginate, true).map(e => e.id);
-  if (ids.length === 0) return;
 
-  toggleSpinner(true);
-  const html = await getToc(ids);
-  $("#search-results-list").append(html);
-  const hasEmptySpace = $(".toc__li").length >= results.length;
-  $("#search-more-link").toggleClass(hiddenClassname, hasEmptySpace);
-  if (!hasEmptySpace) {
-    toggleSpinner(false);
-  } else {
-    const stillSearching = state.pendingSearches > 0;
-    toggleSpinner(stillSearching);
+  const max = state.pages * paginate;
+  const number = max - $("#search-results-list li").length;
+
+  const ids = results.pick(number, true).map(e => e.id);
+
+  if (ids.length > 0) {
+    toggleSpinner(true);
+    const html = await getToc(ids);
+    $("#search-results-list").append(html);
+    const hasEmptySpace = $(".toc__li").length >= results.length;
+    $("#search-more-link").toggleClass(hiddenClassname, hasEmptySpace);
+    if (!hasEmptySpace) {
+      toggleSpinner(false);
+    } else {
+      const stillSearching = state.pendingSearches > 0;
+      toggleSpinner(stillSearching);
+    }
+  }
+
+  if (--state.pendingRendering > 0) {
+    renderResults(true);
   }
 }
 

@@ -345,7 +345,7 @@
 			<LET VAR="lang_attr">xml:lang="[#LANGUE]" lang="[#LANGUE]"</LET>
 		</IF>
 		<IF COND="[#CLASS] EQ 'publications'">
-			<p class="toc__title" [#LANG_ATTR]><FUNC NAME="BASE_TITRE_PUBLICATION" CLIQUABLE="1" ML="1"/></p>
+			<p class="toc__title" [#LANG_ATTR]><FUNC NAME="BASE_TITRE_PUBLICATION" ML="1"/></p>
 		<ELSE/>
 			<p class="toc__title" [#LANG_ATTR]>[#TITRE|removenotes]</p>
 		</IF>

@@ -211,6 +211,8 @@ async function main() {
 
     console.info(`Documents indexés : ${data.length}`);
     console.timeEnd(timeLabel);
+  } catch (err) {
+    throw err;
   } finally {
     // Libération du lock, même en cas d'erreur
     await fs.rm(tmp, { recursive: true, force: true });

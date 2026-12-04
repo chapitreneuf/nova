@@ -176,7 +176,7 @@ async function main() {
   // Création de dest/tmp/. Ce dossier fait office de lockfile.
   const tmp = path.join(dest, "tmp");
   try {
-    await fs.mkdir(tmp);
+    await fs.mkdir(tmp, { recursive: true });
   } catch (err) {
     if (!force) {
       if (err.code === "EEXIST") {

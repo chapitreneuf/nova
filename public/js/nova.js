@@ -429,6 +429,30 @@ window.fnLoader = {
           };
         });
       });
+    },
+
+    // Accessible lightboxes on article images
+    lightbox: function() {
+      $(function () {
+        var tobii = new Tobii({
+          selector: ".imageillustration a",
+          nav: true,
+          captionHTML: true,
+          captionText: function(el) {
+            var $figure = $(el).closest("figure");
+            var textElements = [".titreillustration", ".legendeillustration", ".creditillustration"];
+            return textElements.reduce(function(caption, selector) {
+              var $el = $figure.find(selector);
+              if ($el.length === 0) return caption;
+              // Remove links
+              var $clone = $el.clone();
+              $clone.find("a").contents().unwrap();
+              var html = $clone.html();
+              return caption ? caption + "<br>" + html : html;
+            }, "");
+          }
+        });
+      });
     }
   }
 };

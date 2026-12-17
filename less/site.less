@@ -1861,7 +1861,6 @@ table.texte td {
   }
 }
 
-
 // APPENDIX
 // ========
 
@@ -1930,7 +1929,6 @@ table.texte td {
     .note-brackets();
   }
 }
-
 
 // TABLE DES ILLUSTRATIONS
 // =======================
@@ -2092,6 +2090,39 @@ table.texte td {
   h4 {
     font-weight: bold;
   }
+}
+
+// LIGHBOX
+// =======
+
+:root {
+  --tobii-slide-max-height: calc(100vh - 8rem);
+}
+
+.tobii__counter {
+  top: 2rem;
+  left: 2rem;
+  font-size: 1.5rem;
+}
+
+.tobii__btn--close {
+  top: 2rem;
+  right: 2rem;
+}
+
+.tobii__slider {
+  bottom: 4rem
+}
+
+.tobii__slide figure > figcaption {
+  font-size: 1.5rem;
+  min-height: 35px;
+  max-height: 30%;
+  overflow-y: auto;
+}
+
+.tobii__slide figure > figcaption > button.caption-toggle::after {
+  font-size: 1.8rem;
 }
 
 // INDEXES

@@ -66,6 +66,15 @@
 <contents name="issn_electronique" textgroup="site" status="2">Electronic ISSN</contents>
 <contents name="langue_choisie" textgroup="site" status="2">Selected language</contents>
 <contents name="licence" textgroup="site" status="2">Copyright</contents>
+<contents name="lightbox_button_close" textgroup="site" status="2">Close image viewer</contents>
+<contents name="lightbox_button_next" textgroup="site" status="2">Next image</contents>
+<contents name="lightbox_button_prev" textgroup="site" status="2">Previous image</contents>
+<contents name="lightbox_caption_hide" textgroup="site" status="2">Hide image caption</contents>
+<contents name="lightbox_caption_show" textgroup="site" status="2">Show image caption</contents>
+<contents name="lightbox_loading" textgroup="site" status="2">Image loading</contents>
+<contents name="lightbox_of" textgroup="site" status="2">of</contents>
+<contents name="lightbox_slide" textgroup="site" status="2">Image</contents>
+<contents name="lightbox_title" textgroup="site" status="2">Image viewer</contents>
 <contents name="lien_rss" textgroup="site" status="2">RSS</contents>
 <contents name="lien_utiles" textgroup="site" status="2">Useful links</contents>
 <contents name="lodel_admin" textgroup="site" status="2">Administration only</contents>

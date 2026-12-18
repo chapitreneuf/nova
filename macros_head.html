@@ -395,6 +395,18 @@
 			retourEnHaut: "[@RETOUR_EN_HAUT]"
 		};
 	</script>
+	<IF COND="[@LIGHTBOX_TITLE] AND [@LIGHTBOX_TITLE] NE '@lightbox_title'">
+		<script>
+			window.translations.tobii = {
+				captionToggleLabel: ["[@LIGHTBOX_CAPTION_HIDE]", "[@LIGHTBOX_CAPTION_SHOW]"],
+				navLabel: ["[@LIGHTBOX_BUTTON_PREV]", "[@LIGHTBOX_BUTTON_NEXT]"],
+				announcementLabel: ["[@LIGHTBOX_SLIDE]", "[@LIGHTBOX_OF]"],
+				closeLabel: "[@LIGHTBOX_BUTTON_CLOSE]",
+				dialogTitle: "[@LIGHTBOX_TITLE]",
+				loadingIndicatorLabel: "[@LIGHTBOX_LOADING]",
+			};
+		</script>
+	</IF>
 
 	<!--[ JS site ]-->
 	<script src="tpl/public/js/nova.js"></script>

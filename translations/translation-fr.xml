@@ -68,6 +68,15 @@
 <contents name="licence" textgroup="site" status="2">Droits d'auteur</contents>
 <contents name="lien_rss" textgroup="site" status="2">S’abonner à ce flux</contents>
 <contents name="lien_utiles" textgroup="site" status="2">Liens utiles</contents>
+<contents name="lightbox_button_close" textgroup="site" status="2">Fermer la visionneuse</contents>
+<contents name="lightbox_button_next" textgroup="site" status="2">Image suivante</contents>
+<contents name="lightbox_button_prev" textgroup="site" status="2">Image précédente</contents>
+<contents name="lightbox_caption_hide" textgroup="site" status="2">Masquer la légende de l'image</contents>
+<contents name="lightbox_caption_show" textgroup="site" status="2">Afficher la légende de l'image</contents>
+<contents name="lightbox_loading" textgroup="site" status="2">Chargement de l’image</contents>
+<contents name="lightbox_of" textgroup="site" status="2">sur</contents>
+<contents name="lightbox_slide" textgroup="site" status="2">Image</contents>
+<contents name="lightbox_title" textgroup="site" status="2">Visionneuse d'images</contents>
 <contents name="lodel_admin" textgroup="site" status="2">Accès réservé</contents>
 <contents name="logo_du_site" textgroup="site" status="2">Logo du site</contents>
 <contents name="logos" textgroup="site" status="2">Affiliations/partenaires</contents>

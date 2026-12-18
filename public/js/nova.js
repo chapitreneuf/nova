@@ -434,7 +434,7 @@ window.fnLoader = {
     // Accessible lightboxes on article images
     lightbox: function() {
       $(function () {
-        var tobii = new Tobii({
+        var tobiiOptions = {
           selector: ".imageillustration a",
           nav: true,
           captionHTML: true,
@@ -450,8 +450,10 @@ window.fnLoader = {
               var html = $clone.html();
               return caption ? caption + "<br>" + html : html;
             }, "");
-          }
-        });
+          },
+        };
+
+        new Tobii(Object.assign(tobiiOptions, window.translations.tobii));
       });
     }
   }
